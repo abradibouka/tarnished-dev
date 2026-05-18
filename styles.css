@@ -3,7 +3,7 @@ body {
   color: #f5e6c8;
   font-family: 'Inter', sans-serif;
 
-  cursor: url("cursor/maliketh-cursor.png") 8 8, auto;
+  cursor: url("images/cursor/maliketh-cursor.png") 16 16, pointer;
 }
 
 h1,
@@ -213,6 +213,7 @@ p {
 
 background:
   linear-gradient(...)
+
 
 .journey {
   margin-top: 40px;
@@ -572,7 +573,7 @@ footer p {
       rgba(0,0,0,0.92),
       rgba(0,0,0,0.45)
     ),
-    url("./images/elden.png");
+    url("./images/journal.jpg");
 
   background-size: cover;
   background-position: center;
@@ -1101,4 +1102,388 @@ blockquote {
 .enemy-card.locked h2 {
   font-size: 40px;
   letter-spacing: 4px;
+}
+
+/* ===================== */
+/* BUILD PAGE */
+/* ===================== */
+
+.build-main {
+  max-width: 1700px;
+}
+
+.build-page {
+  width: 100%;
+
+  display: grid;
+  grid-template-columns: 320px 1fr 320px;
+  gap: 30px;
+
+  padding: 35px;
+
+  border: 1px solid rgba(140,106,47,0.45);
+  border-radius: 14px;
+
+  background:
+    linear-gradient(
+      rgba(0,0,0,0.75),
+      rgba(0,0,0,0.92)
+    ),
+    url("images/build/moon.jpeg");
+
+  background-size: cover;
+  background-position: center;
+
+  box-shadow: 0 0 40px rgba(216,181,109,0.08);
+}
+
+.build-portrait,
+.build-class,
+.build-panel {
+  border: 1px solid rgba(140,106,47,0.5);
+  border-radius: 12px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(8,8,8,0.95),
+      rgba(20,20,20,0.95)
+    );
+
+  box-shadow: 0 0 25px rgba(0,0,0,0.6);
+}
+
+.build-portrait {
+  padding: 25px;
+}
+
+.build-portrait h2,
+.build-panel h2,
+.build-class h2 {
+  font-family: 'Cinzel', serif;
+  color: #d8b56d;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.build-portrait img {
+  width: 100%;
+  height: 420px;
+
+  object-fit: cover;
+  object-position: center;
+
+  border-radius: 10px;
+  border: 1px solid rgba(140,106,47,0.45);
+
+  margin-bottom: 25px;
+}
+
+.build-info p {
+  display: flex;
+  justify-content: space-between;
+
+  padding: 12px 0;
+
+  border-bottom: 1px solid rgba(140,106,47,0.25);
+}
+
+.build-info span {
+  color: #d8b56d;
+}
+
+.build-title {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.build-title h1 {
+  font-family: 'Cinzel', serif;
+  font-size: 56px;
+  color: #d8b56d;
+  letter-spacing: 2px;
+}
+
+.build-title p {
+  font-style: italic;
+  font-size: 20px;
+  color: #e8d6a8;
+  margin-top: 12px;
+}
+
+.build-panel {
+  padding: 28px;
+  margin-bottom: 28px;
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: 120px 1fr 45px 190px;
+  align-items: center;
+  gap: 18px;
+
+  margin-bottom: 18px;
+}
+
+.stat-row span {
+  color: #d8b56d;
+  font-family: 'Cinzel', serif;
+}
+
+.stat-row strong {
+  color: #f3e7c1;
+}
+
+.stat-row p {
+  color: #c9b98f;
+  font-size: 14px;
+}
+
+.stat-bar {
+  height: 14px;
+
+  border: 1px solid rgba(140,106,47,0.5);
+  border-radius: 20px;
+
+  background-color: #050505;
+
+  overflow: hidden;
+}
+
+.stat-bar div {
+  height: 100%;
+
+  background:
+    linear-gradient(
+      to right,
+      #6b4518,
+      #d8b56d,
+      #ffe4a3
+    );
+
+  box-shadow: 0 0 15px rgba(216,181,109,0.35);
+}
+
+.skills-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+}
+
+.skill {
+  position: relative;
+
+  padding: 18px 75px 18px 20px;
+
+  border: 1px solid rgba(140,106,47,0.35);
+  border-radius: 8px;
+
+  margin-bottom: 15px;
+
+  background-color: rgba(0,0,0,0.35);
+}
+
+.skill h3 {
+  color: #d8b56d;
+  font-family: 'Cinzel', serif;
+  margin-bottom: 6px;
+}
+
+.skill p {
+  color: #d9c8a0;
+  font-size: 14px;
+}
+
+.skill span {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  padding: 6px 10px;
+
+  border: 1px solid rgba(216,181,109,0.45);
+  border-radius: 5px;
+
+  color: #d8b56d;
+  font-size: 13px;
+}
+
+.locked-skill {
+  opacity: 0.75;
+}
+
+.locked-skill span {
+  color: #d85d5d;
+  border-color: rgba(216,93,93,0.5);
+}
+
+.build-progress {
+  text-align: center;
+}
+
+.xp-bar {
+  width: 90%;
+  height: 20px;
+
+  margin: 20px auto;
+
+  border: 1px solid rgba(140,106,47,0.55);
+  border-radius: 20px;
+
+  background-color: #050505;
+
+  overflow: hidden;
+}
+
+.xp-bar div {
+  width: 0%;
+  height: 100%;
+
+  background:
+    linear-gradient(
+      to right,
+      #6b4518,
+      #d8b56d,
+      #ffe4a3
+    );
+
+  box-shadow: 0 0 20px rgba(216,181,109,0.4);
+}
+
+.build-class {
+  padding: 30px;
+  text-align: center;
+}
+
+.class-emblem {
+  font-size: 52px;
+  color: #d8b56d;
+  margin: 20px 0;
+
+  text-shadow: 0 0 20px rgba(216,181,109,0.25);
+}
+
+.build-class h3 {
+  color: #d8b56d;
+  font-family: 'Cinzel', serif;
+  font-size: 24px;
+  margin-bottom: 20px;
+}
+
+.build-class p {
+  line-height: 1.8;
+  color: #e8d6a8;
+}
+
+.build-class hr {
+  margin: 35px 0;
+
+  border: none;
+  border-top: 1px solid rgba(140,106,47,0.4);
+}
+
+.bestiary-title {
+  position: relative;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  font-family: 'Cinzel', serif;
+  font-size: 5rem;
+  color: #d8b56d;
+
+  text-align: center;
+
+  margin-bottom: 60px;
+
+  z-index: 2;
+}
+
+.bestiary-title::before {
+  content: "";
+
+  position: absolute;
+
+  width: 420px;
+  height: 420px;
+
+  background-image: url("images/folie.jpg");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+
+  opacity: 0.32;
+
+  filter:
+    brightness(0.9)
+    contrast(1.15)
+    blur(0.5px);
+
+  z-index: -1;
+}
+
+.bestiary-hero {
+  position: relative;
+
+  min-height: 340px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+
+  border: 1px solid rgba(216, 181, 109, 0.35);
+  border-radius: 18px;
+
+  overflow: hidden;
+
+  background-image:
+    linear-gradient(
+      rgba(0, 0, 0, 0.55),
+      rgba(0, 0, 0, 0.75)
+    ),
+    url("images/folie.jpg");
+
+  background-size: cover;
+  background-position: center;
+
+  box-shadow: 0 0 30px rgba(216, 181, 109, 0.08);
+
+  margin-bottom: 50px;
+}
+
+.bestiary-overlay {
+  padding: 40px;
+  z-index: 2;
+}
+
+.bestiary-hero h1 {
+  font-family: 'Cinzel', serif;
+  font-size: 5.5rem;
+  color: #d8b56d;
+
+  text-shadow:
+    0 0 12px rgba(216,181,109,0.15);
+
+  margin-bottom: 25px;
+}
+
+.bestiary-hero p {
+  color: #f5f1e6;
+  font-size: 1.15rem;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.class-emblem {
+    width: 210px;
+    height: 210px;
+    object-fit: contain;
+    display: block;
+    margin: 20px auto;
+    filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.25));
 }

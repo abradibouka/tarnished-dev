@@ -51,29 +51,45 @@ const maxLevel = 5;
 let runes = 0;
 let runesNeeded = 100;
 
-let htmlStat = 10;
-let cssStat = 8;
-let jsStat = 5;
-let mindStat = 20;
+let htmlStat = 15;
+let cssStat = 12;
+let jsStat = 9;
+let logicStat = 11;
+let mindStat = 17;
+let creativityStat = 14;
 
 function updateDisplay() {
   const levelElement = getElement("level");
   const runesElement = getElement("runes");
   const runesNeededElement = getElement("runes-needed");
+
   const htmlStatElement = getElement("html-stat");
   const cssStatElement = getElement("css-stat");
   const jsStatElement = getElement("js-stat");
+  const logicStatElement = getElement("logic-stat");
   const mindStatElement = getElement("mind-stat");
+  const creativityStatElement = getElement("creativity-stat");
+
   const progressFillElement = getElement("progress-fill");
 
-  // Si on n'est pas sur la page Level Up, on arrête proprement
-  if (!levelElement || !runesElement || !runesNeededElement || !progressFillElement) {
-    return;
+  const htmlBar = getElement("html-bar");
+  const cssBar = getElement("css-bar");
+  const jsBar = getElement("js-bar");
+  const logicBar = getElement("logic-bar");
+  const mindBar = getElement("mind-bar");
+  const creativityBar = getElement("creativity-bar");
+
+  if (levelElement) {
+    levelElement.textContent = level;
   }
 
-  levelElement.textContent = level;
-  runesElement.textContent = runes;
-  runesNeededElement.textContent = runesNeeded;
+  if (runesElement) {
+    runesElement.textContent = runes;
+  }
+
+  if (runesNeededElement) {
+    runesNeededElement.textContent = runesNeeded;
+  }
 
   if (htmlStatElement) {
     htmlStatElement.textContent = htmlStat;
@@ -87,8 +103,16 @@ function updateDisplay() {
     jsStatElement.textContent = jsStat;
   }
 
+  if (logicStatElement) {
+    logicStatElement.textContent = logicStat;
+  }
+
   if (mindStatElement) {
     mindStatElement.textContent = mindStat;
+  }
+
+  if (creativityStatElement) {
+    creativityStatElement.textContent = creativityStat;
   }
 
   let progress = (runes / runesNeeded) * 100;
@@ -97,7 +121,33 @@ function updateDisplay() {
     progress = 100;
   }
 
-  progressFillElement.style.width = progress + "%";
+  if (progressFillElement) {
+    progressFillElement.style.width = progress + "%";
+  }
+
+  if (htmlBar) {
+    htmlBar.style.width = htmlStat * 5 + "%";
+  }
+
+  if (cssBar) {
+    cssBar.style.width = cssStat * 5 + "%";
+  }
+
+  if (jsBar) {
+    jsBar.style.width = jsStat * 5 + "%";
+  }
+
+  if (logicBar) {
+    logicBar.style.width = logicStat * 5 + "%";
+  }
+
+  if (mindBar) {
+    mindBar.style.width = mindStat * 5 + "%";
+  }
+
+  if (creativityBar) {
+    creativityBar.style.width = creativityStat * 5 + "%";
+  }
 }
 
 function gainRunes() {
@@ -108,6 +158,7 @@ function gainRunes() {
 
   runes = runes + 25;
   updateDisplay();
+  saveGame();
 }
 
 function levelUp() {
@@ -121,12 +172,15 @@ function levelUp() {
     runes = 0;
     runesNeeded = runesNeeded + 50;
 
-    htmlStat = htmlStat + 5;
-    cssStat = cssStat + 5;
-    jsStat = jsStat + 4;
-    mindStat = mindStat + 10;
+  htmlStat = htmlStat + 2;
+  cssStat = cssStat + 2;
+  jsStat = jsStat + 2;
+  logicStat = logicStat + 2;
+  mindStat = mindStat + 2;
+  creativityStat = creativityStat + 2;
 
     updateDisplay();
+    saveGame();
 
     if (level === maxLevel) {
       showAchievement();
@@ -457,6 +511,7 @@ function checkBossAnswer() {
     bossResult.textContent = "Victoire ! Tu gagnes " + reward + " runes.";
 
     updateDisplay();
+    saveGame();
 
     setTimeout(closeBossFight, 1800);
   } else {
@@ -467,6 +522,7 @@ function checkBossAnswer() {
     bossResult.textContent = "Défaite... Tu perds " + lostRunes + " runes.";
 
     updateDisplay();
+    saveGame();
   }
 }
 
@@ -572,6 +628,7 @@ function checkZoneAnswer() {
     zoneResult.textContent = "Exploration réussie ! +" + reward + " runes.";
 
     updateDisplay();
+    saveGame();
 
     setTimeout(closeZoneExplorer, 1800);
   } else {
@@ -582,10 +639,56 @@ function checkZoneAnswer() {
     zoneResult.textContent = "Tu t’es perdu... -" + lostRunes + " runes.";
 
     updateDisplay();
+    saveGame();
   }
 }
 
 // Initialisation propre après chargement de la page
 window.addEventListener("DOMContentLoaded", function() {
   updateDisplay();
+  saveGame();
 });
+
+function saveGame() {
+  const playerData = {
+    level: level,
+    runes: runes,
+    runesNeeded: runesNeeded,
+
+    htmlStat: htmlStat,
+    cssStat: cssStat,
+    jsStat: jsStat,
+    logicStat: logicStat,
+    mindStat: mindStat,
+    creativityStat: creativityStat
+  };
+
+  localStorage.setItem(
+    "tarnishedSave",
+    JSON.stringify(playerData)
+  );
+}
+
+function loadGame() {
+  const savedGame =
+    localStorage.getItem("tarnishedSave");
+
+  if (savedGame) {
+    const data = JSON.parse(savedGame);
+
+    level = data.level;
+    runes = data.runes;
+    runesNeeded = data.runesNeeded;
+
+    htmlStat = data.htmlStat;
+    cssStat = data.cssStat;
+    jsStat = data.jsStat;
+    logicStat = data.logicStat;
+    mindStat = data.mindStat;
+    creativityStat = data.creativityStat;
+  }
+
+  updateDisplay();
+}
+
+loadGame();
