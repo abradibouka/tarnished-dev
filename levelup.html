@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+
+  <title>Tarnished.dev - Level Up</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+
+  <link rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500&display=swap"
+    rel="stylesheet"
+  >
+
+  <script src="behavior.js" defer></script>
+
+</head>
+
+<body class="works_on_smartphone">
+
+<header>
+
+  <nav>
+
+    <h1>TARNISHED.DEV</h1>
+
+    <ul>
+      <li><a href="index.html">Accueil</a></li>
+
+      <li><a href="tweets.html">Journal</a></li>
+
+      <li><a href="build.html">Build</a></li>
+
+      <li><a href="bestiaire.html">Bestiaire</a></li>
+
+      <li><a href="levelup.html">Level Up</a></li>
+    </ul>
+
+  </nav>
+
+</header>
+
+<main>
+
+  <article>
+
+    <section class="level-page-hero">
+
+      <h1>Level Up</h1>
+
+      <p>
+        Affronte des boss, explore les terres intermédiaires
+        et améliore ton build de développeur.
+      </p>
+
+    </section>
+
+    <section class="level-section">
+
+      <h2>Progression du Sans-éclat</h2>
+
+      <p>
+        Gagne des runes pour progresser.
+      </p>
+
+      <div class="level-info">
+
+        <p>
+          Niveau :
+          <span id="level">1</span>
+          / 5
+        </p>
+
+        <p>
+          Runes :
+          <span id="runes">0</span>
+          /
+          <span id="runes-needed">100</span>
+        </p>
+
+      </div>
+
+      <div class="progress-bar">
+        <div id="progress-fill"></div>
+      </div>
+
+      <div class="stats">
+
+        <p>
+          HTML :
+          <span id="html-stat">10</span>
+        </p>
+
+        <p>
+          CSS :
+          <span id="css-stat">8</span>
+        </p>
+
+        <p>
+          JavaScript :
+          <span id="js-stat">5</span>
+        </p>
+
+        <p>
+          Persévérance :
+          <span id="mind-stat">20</span>
+        </p>
+
+      </div>
+
+      <button onclick="openZoneExplorer()">
+        Explorer une zone
+      </button>
+
+      <button onclick="levelUp()">
+        Level Up
+      </button>
+
+      <button onclick="openBossFight()">
+        Combattre un boss
+      </button>
+
+    </section>
+
+    <div id="achievement" class="achievement">
+      🏆 Succès déverrouillé :
+      Niveau maximum atteint
+    </div>
+
+    <!-- BOSS FIGHT -->
+
+    <div id="boss-modal" class="boss-modal">
+
+      <div class="boss-content">
+
+        <h2>Boss Fight</h2>
+
+        <img
+          id="boss-image"
+          src=""
+          alt="Boss ennemi"
+        >
+
+        <p id="boss-difficulty"></p>
+
+        <p id="boss-question"></p>
+
+        <input
+          id="boss-answer"
+          type="text"
+          placeholder="Ta réponse"
+        >
+
+        <div class="boss-buttons">
+
+          <button onclick="checkBossAnswer()">
+            Valider
+          </button>
+
+          <button onclick="closeBossFight()">
+            Fuir
+          </button>
+
+        </div>
+
+        <p id="boss-result"></p>
+
+      </div>
+
+    </div>
+
+    <!-- EXPLORATION -->
+
+    <div id="zone-modal" class="boss-modal">
+
+      <div class="boss-content">
+
+        <h2>Explorer une zone</h2>
+
+        <img
+          id="zone-image"
+          src=""
+          alt="Zone Elden Ring"
+        >
+
+        <p>
+          Quelle est cette zone ?
+        </p>
+
+        <input
+          id="zone-answer"
+          type="text"
+          placeholder="Nom de la zone"
+        >
+
+        <div class="boss-buttons">
+
+          <button onclick="checkZoneAnswer()">
+            Valider
+          </button>
+
+          <button onclick="closeZoneExplorer()">
+            Quitter
+          </button>
+
+        </div>
+
+        <p id="zone-result"></p>
+
+      </div>
+
+    </div>
+
+  </article>
+
+  <aside>
+
+    <div class="side-panel">
+
+      <h3>Grimoire du Sans-éclat</h3>
+
+      <p>
+        Débutant passionné par le développement web,
+        inspiré par les univers FromSoftware.
+      </p>
+
+      <h4>Statistiques</h4>
+
+      <ul>
+        <li>HTML : ★★★☆☆</li>
+        <li>CSS : ★★☆☆☆</li>
+        <li>JavaScript : ★☆☆☆☆</li>
+        <li>Persévérance : ★★★★★</li>
+      </ul>
+
+      <blockquote>
+        "Every bug has a weakness."
+      </blockquote>
+
+    </div>
+
+  </aside>
+
+</main>
+
+<footer>
+
+  <p>
+    Made by Yann Bastin -
+    <a
+      href="https://www.holbertonschool.com"
+      target="_blank"
+    >
+      Holberton School
+    </a>
+  </p>
+
+</footer>
+
+</body>
+</html>
