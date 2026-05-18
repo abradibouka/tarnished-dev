@@ -1,18 +1,53 @@
+// =====================
+// TARNISHED.DEV - JAVASCRIPT
+// =====================
+
+// Petit utilitaire : évite les erreurs si un élément n'existe pas sur une page
+function getElement(id) {
+  return document.getElementById(id);
+}
+
+// Normalise les réponses : minuscules, sans accents, espaces propres
+function normalizeText(text) {
+  return text
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ");
+}
+
+// =====================
+// FEU DE CAMP - CITATIONS
+// =====================
+
 function newQuote() {
+  const quoteElement = getElement("quote");
+
+  if (!quoteElement) {
+    return;
+  }
+
   const quotes = [
-    "Chaque erreur est une tentative de plus vers la rÃ©ussite.",
-    "Un bug nâ€™est pas une dÃ©faite, câ€™est une Ã©nigme Ã  rÃ©soudre.",
-    "Comme face Ã  un boss, il faut observer avant dâ€™agir.",
-    "La progression vient avec la patience, pas avec la prÃ©cipitation."
+    "Chaque erreur est une tentative de plus vers la réussite.",
+    "Un bug n’est pas une défaite, c’est une énigme à résoudre.",
+    "Comme face à un boss, il faut observer avant d’agir.",
+    "La progression vient avec la patience, pas avec la précipitation.",
+    "Même le plus grand boss finit par tomber après assez d’essais.",
+    "Un bon développeur n’évite pas les erreurs : il apprend à les comprendre."
   ];
 
   const random = Math.floor(Math.random() * quotes.length);
 
-  document.getElementById("quote").textContent = quotes[random];
+  quoteElement.textContent = quotes[random];
 }
 
+// =====================
+// SYSTÈME DE LEVEL UP
+// =====================
+
 let level = 1;
-let maxLevel = 5;
+const maxLevel = 5;
 let runes = 0;
 let runesNeeded = 100;
 
@@ -22,14 +57,39 @@ let jsStat = 5;
 let mindStat = 20;
 
 function updateDisplay() {
-  document.getElementById("level").textContent = level;
-  document.getElementById("runes").textContent = runes;
-  document.getElementById("runes-needed").textContent = runesNeeded;
+  const levelElement = getElement("level");
+  const runesElement = getElement("runes");
+  const runesNeededElement = getElement("runes-needed");
+  const htmlStatElement = getElement("html-stat");
+  const cssStatElement = getElement("css-stat");
+  const jsStatElement = getElement("js-stat");
+  const mindStatElement = getElement("mind-stat");
+  const progressFillElement = getElement("progress-fill");
 
-  document.getElementById("html-stat").textContent = htmlStat;
-  document.getElementById("css-stat").textContent = cssStat;
-  document.getElementById("js-stat").textContent = jsStat;
-  document.getElementById("mind-stat").textContent = mindStat;
+  // Si on n'est pas sur la page Level Up, on arrête proprement
+  if (!levelElement || !runesElement || !runesNeededElement || !progressFillElement) {
+    return;
+  }
+
+  levelElement.textContent = level;
+  runesElement.textContent = runes;
+  runesNeededElement.textContent = runesNeeded;
+
+  if (htmlStatElement) {
+    htmlStatElement.textContent = htmlStat;
+  }
+
+  if (cssStatElement) {
+    cssStatElement.textContent = cssStat;
+  }
+
+  if (jsStatElement) {
+    jsStatElement.textContent = jsStat;
+  }
+
+  if (mindStatElement) {
+    mindStatElement.textContent = mindStat;
+  }
 
   let progress = (runes / runesNeeded) * 100;
 
@@ -37,7 +97,7 @@ function updateDisplay() {
     progress = 100;
   }
 
-  document.getElementById("progress-fill").style.width = progress + "%";
+  progressFillElement.style.width = progress + "%";
 }
 
 function gainRunes() {
@@ -47,7 +107,6 @@ function gainRunes() {
   }
 
   runes = runes + 25;
-
   updateDisplay();
 }
 
@@ -76,7 +135,11 @@ function levelUp() {
 }
 
 function showAchievement() {
-  const achievement = document.getElementById("achievement");
+  const achievement = getElement("achievement");
+
+  if (!achievement) {
+    return;
+  }
 
   achievement.classList.add("show");
 
@@ -85,60 +148,52 @@ function showAchievement() {
   }, 4000);
 }
 
-updateDisplay();
-
+// =====================
+// BOSS FIGHT
+// =====================
 
 const bossQuestions = [
-
-  // =====================
-  // SIMPLES (15)
-  // =====================
-
+  // SIMPLES
   {
     difficulty: "Simple",
     image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
-    question: "Quelle balise HTML sert Ã  crÃ©er un paragraphe ?",
+    question: "Quelle balise HTML sert à créer un paragraphe ?",
     answer: "p",
     minReward: 20,
     maxReward: 40
   },
-
   {
     difficulty: "Simple",
     image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
-    question: "Quelle balise HTML sert Ã  crÃ©er un lien ?",
+    question: "Quelle balise HTML sert à créer un lien ?",
     answer: "a",
     minReward: 20,
     maxReward: 40
   },
-
   {
     difficulty: "Simple",
     image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
-    question: "Quelle propriÃ©tÃ© CSS change la couleur du texte ?",
+    question: "Quelle propriété CSS change la couleur du texte ?",
     answer: "color",
     minReward: 20,
     maxReward: 40
   },
-
   {
     difficulty: "Simple",
     image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
-    question: "Quelle balise HTML crÃ©e un titre principal ?",
+    question: "Quelle balise HTML crée un titre principal ?",
     answer: "h1",
     minReward: 20,
     maxReward: 40
   },
-
   {
     difficulty: "Simple",
     image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
-    question: "Quelle propriÃ©tÃ© CSS ajoute un espace intÃ©rieur ?",
+    question: "Quelle propriété CSS ajoute un espace intérieur ?",
     answer: "padding",
     minReward: 20,
     maxReward: 40
   },
-
   {
     difficulty: "Simple",
     image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
@@ -147,25 +202,22 @@ const bossQuestions = [
     minReward: 20,
     maxReward: 40
   },
-
   {
     difficulty: "Simple",
     image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
-    question: "Quel attribut HTML dÃ©finit lâ€™adresse dâ€™un lien ?",
+    question: "Quel attribut HTML définit l’adresse d’un lien ?",
     answer: "href",
     minReward: 20,
     maxReward: 40
   },
-
   {
     difficulty: "Simple",
     image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
-    question: "Quelle propriÃ©tÃ© CSS centre le texte ?",
+    question: "Quelle propriété CSS centre le texte ?",
     answer: "text-align",
     minReward: 20,
     maxReward: 40
   },
-
   {
     difficulty: "Simple",
     image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
@@ -174,34 +226,30 @@ const bossQuestions = [
     minReward: 20,
     maxReward: 40
   },
-
   {
     difficulty: "Simple",
     image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
-    question: "Quelle propriÃ©tÃ© CSS change la taille du texte ?",
+    question: "Quelle propriété CSS change la taille du texte ?",
     answer: "font-size",
     minReward: 20,
     maxReward: 40
   },
-
   {
     difficulty: "Simple",
     image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
-    question: "Quelle balise HTML crÃ©e une liste Ã  puces ?",
+    question: "Quelle balise HTML crée une liste à puces ?",
     answer: "ul",
     minReward: 20,
     maxReward: 40
   },
-
   {
     difficulty: "Simple",
     image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
-    question: "Quelle propriÃ©tÃ© CSS ajoute une ombre ?",
+    question: "Quelle propriété CSS ajoute une ombre ?",
     answer: "box-shadow",
     minReward: 20,
     maxReward: 40
   },
-
   {
     difficulty: "Simple",
     image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
@@ -210,7 +258,6 @@ const bossQuestions = [
     minReward: 20,
     maxReward: 40
   },
-
   {
     difficulty: "Simple",
     image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
@@ -219,199 +266,195 @@ const bossQuestions = [
     minReward: 20,
     maxReward: 40
   },
-
   {
     difficulty: "Simple",
     image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
-    question: "Quelle propriÃ©tÃ© CSS arrondit les coins ?",
+    question: "Quelle propriété CSS arrondit les coins ?",
     answer: "border-radius",
     minReward: 20,
     maxReward: 40
   },
 
-  // =====================
-  // INTERMÃ‰DIAIRES (10)
-  // =====================
-
+  // INTERMÉDIAIRES
   {
-    difficulty: "IntermÃ©diaire",
-    image: "https://media.zenfs.com/en/pc_gamer_708/748a491d22fe168e5ea0ad030cbcdf15",
-    question: "Quelle propriÃ©tÃ© CSS permet d'utiliser Flexbox ?",
+    difficulty: "Intermédiaire",
+    image: "images/boss ennemi.jpg",
+    question: "Quelle propriété CSS permet d’utiliser Flexbox ?",
     answer: "display flex",
     minReward: 60,
     maxReward: 120
   },
-
   {
-    difficulty: "IntermÃ©diaire",
-    image: "https://media.zenfs.com/en/pc_gamer_708/748a491d22fe168e5ea0ad030cbcdf15",
-    question: "Quelle mÃ©thode JavaScript sÃ©lectionne un Ã©lÃ©ment par ID ?",
+    difficulty: "Intermédiaire",
+    image: "images/boss ennemi.jpg",
+    question: "Quelle méthode JavaScript sélectionne un élément par ID ?",
     answer: "getelementbyid",
     minReward: 60,
     maxReward: 120
   },
-
   {
-    difficulty: "IntermÃ©diaire",
-    image: "https://media.zenfs.com/en/pc_gamer_708/748a491d22fe168e5ea0ad030cbcdf15",
-    question: "Quelle propriÃ©tÃ© CSS empÃªche le contenu de dÃ©passer ?",
+    difficulty: "Intermédiaire",
+    image: "images/boss ennemi.jpg",
+    question: "Quelle propriété CSS empêche le contenu de dépasser ?",
     answer: "overflow",
     minReward: 60,
     maxReward: 120
   },
-
   {
-    difficulty: "IntermÃ©diaire",
-    image: "https://media.zenfs.com/en/pc_gamer_708/748a491d22fe168e5ea0ad030cbcdf15",
-    question: "Quelle propriÃ©tÃ© CSS fixe un Ã©lÃ©ment pendant le scroll ?",
+    difficulty: "Intermédiaire",
+    image: "images/boss ennemi.jpg",
+    question: "Quelle propriété CSS fixe un élément pendant le scroll ?",
     answer: "position sticky",
     minReward: 60,
     maxReward: 120
   },
-
   {
-    difficulty: "IntermÃ©diaire",
-    image: "https://media.zenfs.com/en/pc_gamer_708/748a491d22fe168e5ea0ad030cbcdf15",
-    question: "Quelle propriÃ©tÃ© CSS place un Ã©lÃ©ment au centre avec Flexbox horizontalement ?",
+    difficulty: "Intermédiaire",
+    image: "images/boss ennemi.jpg",
+    question: "Quelle propriété CSS place un élément au centre horizontalement avec Flexbox ?",
     answer: "justify-content",
     minReward: 60,
     maxReward: 120
   },
-
   {
-    difficulty: "IntermÃ©diaire",
-    image: "https://media.zenfs.com/en/pc_gamer_708/748a491d22fe168e5ea0ad030cbcdf15",
-    question: "Quelle fonction JS transforme un texte en minuscules ?",
+    difficulty: "Intermédiaire",
+    image: "images/boss ennemi.jpg",
+    question: "Quelle fonction JavaScript transforme un texte en minuscules ?",
     answer: "tolowercase",
     minReward: 60,
     maxReward: 120
   },
-
   {
-    difficulty: "IntermÃ©diaire",
-    image: "https://media.zenfs.com/en/pc_gamer_708/748a491d22fe168e5ea0ad030cbcdf15",
-    question: "Quelle propriÃ©tÃ© CSS gÃ¨re les animations ?",
+    difficulty: "Intermédiaire",
+    image: "images/boss ennemi.jpg",
+    question: "Quelle propriété CSS gère les animations ?",
     answer: "animation",
     minReward: 60,
     maxReward: 120
   },
-
   {
-    difficulty: "IntermÃ©diaire",
-    image: "https://media.zenfs.com/en/pc_gamer_708/748a491d22fe168e5ea0ad030cbcdf15",
-    question: "Quelle propriÃ©tÃ© CSS met une image en fond ?",
+    difficulty: "Intermédiaire",
+    image: "images/boss ennemi.jpg",
+    question: "Quelle propriété CSS met une image en fond ?",
     answer: "background-image",
     minReward: 60,
     maxReward: 120
   },
-
   {
-    difficulty: "IntermÃ©diaire",
-    image: "https://media.zenfs.com/en/pc_gamer_708/748a491d22fe168e5ea0ad030cbcdf15",
-    question: "Quelle mÃ©thode JS exÃ©cute du code aprÃ¨s un dÃ©lai ?",
+    difficulty: "Intermédiaire",
+    image: "images/boss ennemi.jpg",
+    question: "Quelle méthode JavaScript exécute du code après un délai ?",
     answer: "settimeout",
     minReward: 60,
     maxReward: 120
   },
-
   {
-    difficulty: "IntermÃ©diaire",
-    image: "https://media.zenfs.com/en/pc_gamer_708/748a491d22fe168e5ea0ad030cbcdf15",
+    difficulty: "Intermédiaire",
+    image: "images/boss ennemi.jpg",
     question: "Quel attribut HTML ouvre un lien dans un nouvel onglet ?",
     answer: "target",
     minReward: 60,
     maxReward: 120
   },
 
-  // =====================
-  // COMPLEXES (5)
-  // =====================
-
+  // COMPLEXES
   {
     difficulty: "Complexe",
     image: "images/boss ennemi.jpg",
-    question: "Quelle propriÃ©tÃ© CSS permet de superposer un Ã©lÃ©ment au-dessus dâ€™un autre ?",
+    question: "Quelle propriété CSS permet de superposer un élément au-dessus d’un autre ?",
     answer: "z-index",
     minReward: 150,
     maxReward: 250
   },
-
   {
     difficulty: "Complexe",
     image: "images/boss ennemi.jpg",
-    question: "Quelle propriÃ©tÃ© CSS permet de rendre un fond semi-transparent ?",
+    question: "Quelle propriété CSS permet de rendre un fond semi-transparent ?",
     answer: "rgba",
     minReward: 150,
     maxReward: 250
   },
-
   {
     difficulty: "Complexe",
     image: "images/boss ennemi.jpg",
-    question: "Quelle propriÃ©tÃ© CSS permet de flouter lâ€™arriÃ¨re-plan ?",
+    question: "Quelle propriété CSS permet de flouter l’arrière-plan ?",
     answer: "backdrop-filter",
     minReward: 150,
     maxReward: 250
   },
-
   {
     difficulty: "Complexe",
     image: "images/boss ennemi.jpg",
-    question: "Quel objet JavaScript permet de gÃ©nÃ©rer un nombre alÃ©atoire ?",
+    question: "Quel objet JavaScript permet de générer un nombre aléatoire ?",
     answer: "math.random",
     minReward: 150,
     maxReward: 250
   },
-
   {
     difficulty: "Complexe",
     image: "images/boss ennemi.jpg",
-    question: "Quelle mÃ©thode JavaScript enlÃ¨ve les espaces avant et aprÃ¨s un texte ?",
+    question: "Quelle méthode JavaScript enlève les espaces avant et après un texte ?",
     answer: "trim",
     minReward: 150,
     maxReward: 250
   }
 ];
 
-
 let currentBoss = null;
 
 function openBossFight() {
-  const random = Math.floor(Math.random() * bossQuestions.length);
+  const bossModal = getElement("boss-modal");
+  const bossImage = getElement("boss-image");
+  const bossDifficulty = getElement("boss-difficulty");
+  const bossQuestion = getElement("boss-question");
+  const bossAnswer = getElement("boss-answer");
+  const bossResult = getElement("boss-result");
 
+  if (!bossModal || !bossImage || !bossDifficulty || !bossQuestion || !bossAnswer || !bossResult) {
+    return;
+  }
+
+  const random = Math.floor(Math.random() * bossQuestions.length);
   currentBoss = bossQuestions[random];
 
-  document.getElementById("boss-image").src = currentBoss.image;
-  document.getElementById("boss-difficulty").textContent =
-    "DifficultÃ© : " + currentBoss.difficulty;
+  bossImage.src = currentBoss.image;
+  bossDifficulty.textContent = "Difficulté : " + currentBoss.difficulty;
+  bossQuestion.textContent = currentBoss.question;
+  bossAnswer.value = "";
+  bossResult.textContent = "";
 
-  document.getElementById("boss-question").textContent = currentBoss.question;
-  document.getElementById("boss-answer").value = "";
-  document.getElementById("boss-result").textContent = "";
-
-  document.getElementById("boss-modal").classList.add("show");
+  bossModal.classList.add("show");
 }
 
 function closeBossFight() {
-  document.getElementById("boss-modal").classList.remove("show");
+  const bossModal = getElement("boss-modal");
+
+  if (!bossModal) {
+    return;
+  }
+
+  bossModal.classList.remove("show");
 }
 
 function checkBossAnswer() {
-  const userAnswer = document
-    .getElementById("boss-answer")
-    .value
-    .trim()
-    .toLowerCase();
+  const bossAnswer = getElement("boss-answer");
+  const bossResult = getElement("boss-result");
+
+  if (!bossAnswer || !bossResult || !currentBoss) {
+    return;
+  }
+
+  const userAnswer = normalizeText(bossAnswer.value);
+  const correctAnswer = normalizeText(currentBoss.answer);
 
   const reward = Math.floor(
     Math.random() * (currentBoss.maxReward - currentBoss.minReward + 1)
   ) + currentBoss.minReward;
 
-  if (userAnswer === currentBoss.answer.toLowerCase()) {
+  if (userAnswer === correctAnswer) {
     runes = runes + reward;
 
-    document.getElementById("boss-result").textContent =
-      "Victoire ! Tu gagnes " + reward + " runes.";
+    bossResult.textContent = "Victoire ! Tu gagnes " + reward + " runes.";
 
     updateDisplay();
 
@@ -419,14 +462,17 @@ function checkBossAnswer() {
   } else {
     const lostRunes = Math.floor(runes * 0.05);
 
-    runes = runes - lostRunes;
+    runes = Math.max(0, runes - lostRunes);
 
-    document.getElementById("boss-result").textContent =
-      "DÃ©faite... Tu perds " + lostRunes + " runes.";
+    bossResult.textContent = "Défaite... Tu perds " + lostRunes + " runes.";
 
     updateDisplay();
   }
 }
+
+// =====================
+// EXPLORATION DES ZONES
+// =====================
 
 const zones = [
   {
@@ -435,42 +481,36 @@ const zones = [
     minReward: 20,
     maxReward: 50
   },
-
   {
     name: "caelid",
     image: "https://static.wikia.nocookie.net/eldenring/images/9/99/ER_Caelid_Gael_Panorama.png/revision/latest?cb=20230514131804",
     minReward: 40,
     maxReward: 70
   },
-
   {
     name: "liurnia",
     image: "https://assetsio.gnwcdn.com/elden-ring-liurnia-of-the-lakes_yKk1aNz.jpg?width=1600&height=900&fit=crop&quality=100&format=png&enable=upscale&auto=webp",
     minReward: 40,
     maxReward: 70
   },
-
   {
     name: "plateau d'altus",
     image: "https://static.wikia.nocookie.net/eldenring/images/3/30/ER_Altus_Plateau_Panorama.png/revision/latest?cb=20230514131855",
     minReward: 60,
     maxReward: 100
   },
-
   {
-    name: "cime des gÃ©ants",
+    name: "cime des géants",
     image: "https://i.redd.it/b6rh1yxqh7691.png",
     minReward: 80,
     maxReward: 120
   },
-
   {
     name: "siofra",
     image: "https://static.wikia.nocookie.net/eldenring/images/5/55/ER_Siofra_River.png/revision/latest?cb=20230718164332",
     minReward: 90,
     maxReward: 140
   },
-
   {
     name: "royaume des ombres",
     image: "https://assets-prd.ignimgs.com/2024/02/21/elden-ring-shadow-of-the-erdtree-tree-1708529052235.jpg",
@@ -482,78 +522,70 @@ const zones = [
 let currentZone = null;
 
 function openZoneExplorer() {
-  const random =
-    Math.floor(Math.random() * zones.length);
+  const zoneModal = getElement("zone-modal");
+  const zoneImage = getElement("zone-image");
+  const zoneAnswer = getElement("zone-answer");
+  const zoneResult = getElement("zone-result");
 
+  if (!zoneModal || !zoneImage || !zoneAnswer || !zoneResult) {
+    return;
+  }
+
+  const random = Math.floor(Math.random() * zones.length);
   currentZone = zones[random];
 
-  document.getElementById("zone-image").src =
-    currentZone.image;
+  zoneImage.src = currentZone.image;
+  zoneAnswer.value = "";
+  zoneResult.textContent = "";
 
-  document.getElementById("zone-answer").value = "";
-
-  document.getElementById("zone-result").textContent = "";
-
-  document.getElementById("zone-modal")
-    .classList.add("show");
+  zoneModal.classList.add("show");
 }
 
 function closeZoneExplorer() {
-  document.getElementById("zone-modal")
-    .classList.remove("show");
+  const zoneModal = getElement("zone-modal");
+
+  if (!zoneModal) {
+    return;
+  }
+
+  zoneModal.classList.remove("show");
 }
 
 function checkZoneAnswer() {
-  const userAnswer =
-    document
-      .getElementById("zone-answer")
-      .value
-      .trim()
-      .toLowerCase();
+  const zoneAnswer = getElement("zone-answer");
+  const zoneResult = getElement("zone-result");
 
-  if (userAnswer === currentZone.name) {
+  if (!zoneAnswer || !zoneResult || !currentZone) {
+    return;
+  }
 
-    const reward =
-      Math.floor(
-        Math.random() *
-        (
-          currentZone.maxReward -
-          currentZone.minReward + 1
-        )
-      ) + currentZone.minReward;
+  const userAnswer = normalizeText(zoneAnswer.value);
+  const correctAnswer = normalizeText(currentZone.name);
+
+  if (userAnswer === correctAnswer) {
+    const reward = Math.floor(
+      Math.random() * (currentZone.maxReward - currentZone.minReward + 1)
+    ) + currentZone.minReward;
 
     runes = runes + reward;
 
-    document.getElementById("zone-result")
-      .textContent =
-      "Exploration rÃ©ussie ! +" +
-      reward +
-      " runes.";
+    zoneResult.textContent = "Exploration réussie ! +" + reward + " runes.";
 
     updateDisplay();
 
-    setTimeout(
-      closeZoneExplorer,
-      1800
-    );
-
+    setTimeout(closeZoneExplorer, 1800);
   } else {
+    const lostRunes = Math.floor(runes * 0.03);
 
-    const lostRunes =
-      Math.floor(runes * 0.03);
+    runes = Math.max(0, runes - lostRunes);
 
-    runes =
-      Math.max(
-        0,
-        runes - lostRunes
-      );
-
-    document.getElementById("zone-result")
-      .textContent =
-      "Tu tâ€™es perdu... -" +
-      lostRunes +
-      " runes.";
+    zoneResult.textContent = "Tu t’es perdu... -" + lostRunes + " runes.";
 
     updateDisplay();
   }
 }
+
+// Initialisation propre après chargement de la page
+window.addEventListener("DOMContentLoaded", function() {
+  updateDisplay();
+});
