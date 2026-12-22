@@ -14,7 +14,24 @@ function normalizeText(text) {
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\u2018\u2019]/g, "'")
     .replace(/\s+/g, " ");
+}
+
+// Normalise une réponse contenant du code :
+// "display: flex;", "<p>" ou "document.getElementById()" deviennent
+// "display flex", "p" et "getelementbyid"
+function normalizeCode(text) {
+  return normalizeText(
+    text
+      .replace(/[<>(){};"'`]/g, "")
+      .replace(/[:=]/g, " ")
+  ).replace(/^(document)?\.(?=.)/, "");
+}
+
+// Vérifie si la réponse fait partie des réponses acceptées
+function isAccepted(userAnswer, acceptedAnswers, normalize) {
+  return acceptedAnswers.map(normalize).includes(normalize(userAnswer));
 }
 
 // =====================
@@ -48,6 +65,7 @@ function newQuote() {
 
 let level = 1;
 const maxLevel = 5;
+const maxStat = 25; // valeur la plus haute possible, atteinte au niveau max
 let runes = 0;
 let runesNeeded = 100;
 
@@ -117,7 +135,7 @@ function updateDisplay() {
 
   let progress = (runes / runesNeeded) * 100;
 
-  if (progress > 100) {
+  if (progress > 100 || level >= maxLevel) {
     progress = 100;
   }
 
@@ -126,27 +144,72 @@ function updateDisplay() {
   }
 
   if (htmlBar) {
-    htmlBar.style.width = htmlStat * 5 + "%";
+    htmlBar.style.width = (htmlStat / maxStat) * 100 + "%";
   }
 
   if (cssBar) {
-    cssBar.style.width = cssStat * 5 + "%";
+    cssBar.style.width = (cssStat / maxStat) * 100 + "%";
   }
 
   if (jsBar) {
-    jsBar.style.width = jsStat * 5 + "%";
+    jsBar.style.width = (jsStat / maxStat) * 100 + "%";
   }
 
   if (logicBar) {
-    logicBar.style.width = logicStat * 5 + "%";
+    logicBar.style.width = (logicStat / maxStat) * 100 + "%";
   }
 
   if (mindBar) {
-    mindBar.style.width = mindStat * 5 + "%";
+    mindBar.style.width = (mindStat / maxStat) * 100 + "%";
   }
 
   if (creativityBar) {
-    creativityBar.style.width = creativityStat * 5 + "%";
+    creativityBar.style.width = (creativityStat / maxStat) * 100 + "%";
+  }
+
+  updateBuildPage(progress);
+}
+
+// Met à jour les éléments propres à la page Build
+function updateBuildPage(progress) {
+  const buildLevel = getElement("build-level");
+
+  if (!buildLevel) {
+    return;
+  }
+
+  const isMaxLevel = level >= maxLevel;
+
+  buildLevel.textContent = level;
+  getElement("build-runes").textContent = runes;
+  getElement("xp-fill").style.width = progress + "%";
+
+  getElement("xp-title").textContent = isMaxLevel
+    ? "Niveau maximum atteint"
+    : "Progression vers le niveau " + (level + 1);
+
+  getElement("xp-text").textContent = isMaxLevel
+    ? runes + " runes"
+    : runes + " / " + runesNeeded + " runes";
+
+  // Compétences : débloquées quand le niveau requis est atteint
+  document.querySelectorAll("[data-level]").forEach(function(skill) {
+    const unlocked = level >= Number(skill.dataset.level);
+
+    skill.classList.toggle("locked-skill", !unlocked);
+    skill.querySelector("span").textContent = unlocked
+      ? "Débloquée"
+      : "Niv. " + skill.dataset.level;
+  });
+
+  // Classe : le Codeur éveillé remplace le Débutant au niveau max
+  if (isMaxLevel) {
+    getElement("build-class-name").textContent = "Codeur éveillé";
+    getElement("class-name").textContent = "Codeur éveillé";
+    getElement("class-image").src = "images/build/warrior.jpg";
+    getElement("class-text").textContent =
+      "Tu as surmonté les épreuves. Continue d’apprendre, l’aventure ne s’arrête pas là.";
+    getElement("next-class").hidden = true;
   }
 }
 
@@ -169,22 +232,36 @@ function levelUp() {
 
   if (runes >= runesNeeded) {
     level = level + 1;
-    runes = 0;
+    runes = runes - runesNeeded;
     runesNeeded = runesNeeded + 50;
 
-  htmlStat = htmlStat + 2;
-  cssStat = cssStat + 2;
-  jsStat = jsStat + 2;
-  logicStat = logicStat + 2;
-  mindStat = mindStat + 2;
-  creativityStat = creativityStat + 2;
+    htmlStat = htmlStat + 2;
+    cssStat = cssStat + 2;
+    jsStat = jsStat + 2;
+    logicStat = logicStat + 2;
+    mindStat = mindStat + 2;
+    creativityStat = creativityStat + 2;
 
     updateDisplay();
     saveGame();
 
+    showLevelMessage("Niveau " + level + " atteint !");
+
     if (level === maxLevel) {
       showAchievement();
     }
+  } else {
+    showLevelMessage(
+      "Il te manque " + (runesNeeded - runes) + " runes pour passer au niveau suivant."
+    );
+  }
+}
+
+function showLevelMessage(message) {
+  const levelMessage = getElement("level-message");
+
+  if (levelMessage) {
+    levelMessage.textContent = message;
   }
 }
 
@@ -210,121 +287,121 @@ const bossQuestions = [
   // SIMPLES
   {
     difficulty: "Simple",
-    image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
+    image: "images/bestiary/soldat.jpg",
     question: "Quelle balise HTML sert à créer un paragraphe ?",
-    answer: "p",
+    answers: ["p"],
     minReward: 20,
     maxReward: 40
   },
   {
     difficulty: "Simple",
-    image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
+    image: "images/bestiary/soldat.jpg",
     question: "Quelle balise HTML sert à créer un lien ?",
-    answer: "a",
+    answers: ["a"],
     minReward: 20,
     maxReward: 40
   },
   {
     difficulty: "Simple",
-    image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
+    image: "images/bestiary/soldat.jpg",
     question: "Quelle propriété CSS change la couleur du texte ?",
-    answer: "color",
+    answers: ["color"],
     minReward: 20,
     maxReward: 40
   },
   {
     difficulty: "Simple",
-    image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
+    image: "images/bestiary/soldat.jpg",
     question: "Quelle balise HTML crée un titre principal ?",
-    answer: "h1",
+    answers: ["h1"],
     minReward: 20,
     maxReward: 40
   },
   {
     difficulty: "Simple",
-    image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
+    image: "images/bestiary/soldat.jpg",
     question: "Quelle propriété CSS ajoute un espace intérieur ?",
-    answer: "padding",
+    answers: ["padding"],
     minReward: 20,
     maxReward: 40
   },
   {
     difficulty: "Simple",
-    image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
+    image: "images/bestiary/soldat.jpg",
     question: "Quelle balise HTML affiche une image ?",
-    answer: "img",
+    answers: ["img"],
     minReward: 20,
     maxReward: 40
   },
   {
     difficulty: "Simple",
-    image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
+    image: "images/bestiary/soldat.jpg",
     question: "Quel attribut HTML définit l’adresse d’un lien ?",
-    answer: "href",
+    answers: ["href"],
     minReward: 20,
     maxReward: 40
   },
   {
     difficulty: "Simple",
-    image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
+    image: "images/bestiary/soldat.jpg",
     question: "Quelle propriété CSS centre le texte ?",
-    answer: "text-align",
+    answers: ["text-align"],
     minReward: 20,
     maxReward: 40
   },
   {
     difficulty: "Simple",
-    image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
+    image: "images/bestiary/soldat.jpg",
     question: "Quel langage rend un site interactif ?",
-    answer: "javascript",
+    answers: ["javascript", "js"],
     minReward: 20,
     maxReward: 40
   },
   {
     difficulty: "Simple",
-    image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
+    image: "images/bestiary/soldat.jpg",
     question: "Quelle propriété CSS change la taille du texte ?",
-    answer: "font-size",
+    answers: ["font-size"],
     minReward: 20,
     maxReward: 40
   },
   {
     difficulty: "Simple",
-    image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
+    image: "images/bestiary/soldat.jpg",
     question: "Quelle balise HTML crée une liste à puces ?",
-    answer: "ul",
+    answers: ["ul"],
     minReward: 20,
     maxReward: 40
   },
   {
     difficulty: "Simple",
-    image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
+    image: "images/bestiary/soldat.jpg",
     question: "Quelle propriété CSS ajoute une ombre ?",
-    answer: "box-shadow",
+    answers: ["box-shadow", "text-shadow"],
     minReward: 20,
     maxReward: 40
   },
   {
     difficulty: "Simple",
-    image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
+    image: "images/bestiary/soldat.jpg",
     question: "Quelle balise HTML contient le contenu visible ?",
-    answer: "body",
+    answers: ["body"],
     minReward: 20,
     maxReward: 40
   },
   {
     difficulty: "Simple",
-    image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
+    image: "images/bestiary/soldat.jpg",
     question: "Quel symbole commence une classe CSS ?",
-    answer: ".",
+    answers: [".", "point", "le point"],
     minReward: 20,
     maxReward: 40
   },
   {
     difficulty: "Simple",
-    image: "https://eldenring.wiki.fextralife.com/file/Elden-Ring/skeletal_bandit_enemies_elden_ring_wiki_600px.jpg",
+    image: "images/bestiary/soldat.jpg",
     question: "Quelle propriété CSS arrondit les coins ?",
-    answer: "border-radius",
+    answers: ["border-radius"],
     minReward: 20,
     maxReward: 40
   },
@@ -334,7 +411,7 @@ const bossQuestions = [
     difficulty: "Intermédiaire",
     image: "images/boss ennemi.jpg",
     question: "Quelle propriété CSS permet d’utiliser Flexbox ?",
-    answer: "display flex",
+    answers: ["display flex", "display"],
     minReward: 60,
     maxReward: 120
   },
@@ -342,7 +419,7 @@ const bossQuestions = [
     difficulty: "Intermédiaire",
     image: "images/boss ennemi.jpg",
     question: "Quelle méthode JavaScript sélectionne un élément par ID ?",
-    answer: "getelementbyid",
+    answers: ["getelementbyid"],
     minReward: 60,
     maxReward: 120
   },
@@ -350,7 +427,7 @@ const bossQuestions = [
     difficulty: "Intermédiaire",
     image: "images/boss ennemi.jpg",
     question: "Quelle propriété CSS empêche le contenu de dépasser ?",
-    answer: "overflow",
+    answers: ["overflow", "overflow hidden"],
     minReward: 60,
     maxReward: 120
   },
@@ -358,7 +435,7 @@ const bossQuestions = [
     difficulty: "Intermédiaire",
     image: "images/boss ennemi.jpg",
     question: "Quelle propriété CSS fixe un élément pendant le scroll ?",
-    answer: "position sticky",
+    answers: ["position sticky", "position", "position fixed"],
     minReward: 60,
     maxReward: 120
   },
@@ -366,7 +443,7 @@ const bossQuestions = [
     difficulty: "Intermédiaire",
     image: "images/boss ennemi.jpg",
     question: "Quelle propriété CSS place un élément au centre horizontalement avec Flexbox ?",
-    answer: "justify-content",
+    answers: ["justify-content"],
     minReward: 60,
     maxReward: 120
   },
@@ -374,7 +451,7 @@ const bossQuestions = [
     difficulty: "Intermédiaire",
     image: "images/boss ennemi.jpg",
     question: "Quelle fonction JavaScript transforme un texte en minuscules ?",
-    answer: "tolowercase",
+    answers: ["tolowercase"],
     minReward: 60,
     maxReward: 120
   },
@@ -382,7 +459,7 @@ const bossQuestions = [
     difficulty: "Intermédiaire",
     image: "images/boss ennemi.jpg",
     question: "Quelle propriété CSS gère les animations ?",
-    answer: "animation",
+    answers: ["animation"],
     minReward: 60,
     maxReward: 120
   },
@@ -390,7 +467,7 @@ const bossQuestions = [
     difficulty: "Intermédiaire",
     image: "images/boss ennemi.jpg",
     question: "Quelle propriété CSS met une image en fond ?",
-    answer: "background-image",
+    answers: ["background-image", "background"],
     minReward: 60,
     maxReward: 120
   },
@@ -398,15 +475,15 @@ const bossQuestions = [
     difficulty: "Intermédiaire",
     image: "images/boss ennemi.jpg",
     question: "Quelle méthode JavaScript exécute du code après un délai ?",
-    answer: "settimeout",
+    answers: ["settimeout"],
     minReward: 60,
     maxReward: 120
   },
   {
     difficulty: "Intermédiaire",
     image: "images/boss ennemi.jpg",
-    question: "Quel attribut HTML ouvre un lien dans un nouvel onglet ?",
-    answer: "target",
+    question: "Quel attribut HTML choisit où un lien s’ouvre (par exemple dans un nouvel onglet) ?",
+    answers: ["target", "target _blank"],
     minReward: 60,
     maxReward: 120
   },
@@ -416,15 +493,15 @@ const bossQuestions = [
     difficulty: "Complexe",
     image: "images/boss ennemi.jpg",
     question: "Quelle propriété CSS permet de superposer un élément au-dessus d’un autre ?",
-    answer: "z-index",
+    answers: ["z-index"],
     minReward: 150,
     maxReward: 250
   },
   {
     difficulty: "Complexe",
     image: "images/boss ennemi.jpg",
-    question: "Quelle propriété CSS permet de rendre un fond semi-transparent ?",
-    answer: "rgba",
+    question: "Quelle fonction CSS permet d’écrire une couleur semi-transparente ?",
+    answers: ["rgba", "rgb", "hsla", "hsl"],
     minReward: 150,
     maxReward: 250
   },
@@ -432,15 +509,15 @@ const bossQuestions = [
     difficulty: "Complexe",
     image: "images/boss ennemi.jpg",
     question: "Quelle propriété CSS permet de flouter l’arrière-plan ?",
-    answer: "backdrop-filter",
+    answers: ["backdrop-filter"],
     minReward: 150,
     maxReward: 250
   },
   {
     difficulty: "Complexe",
     image: "images/boss ennemi.jpg",
-    question: "Quel objet JavaScript permet de générer un nombre aléatoire ?",
-    answer: "math.random",
+    question: "Quelle méthode JavaScript génère un nombre aléatoire ?",
+    answers: ["math.random"],
     minReward: 150,
     maxReward: 250
   },
@@ -448,13 +525,15 @@ const bossQuestions = [
     difficulty: "Complexe",
     image: "images/boss ennemi.jpg",
     question: "Quelle méthode JavaScript enlève les espaces avant et après un texte ?",
-    answer: "trim",
+    answers: ["trim"],
     minReward: 150,
     maxReward: 250
   }
 ];
 
 let currentBoss = null;
+let bossDefeated = false; // empêche de gagner deux fois la même récompense
+let bossCloseTimer = null;
 
 function openBossFight() {
   const bossModal = getElement("boss-modal");
@@ -470,6 +549,8 @@ function openBossFight() {
 
   const random = Math.floor(Math.random() * bossQuestions.length);
   currentBoss = bossQuestions[random];
+  bossDefeated = false;
+  clearTimeout(bossCloseTimer);
 
   bossImage.src = currentBoss.image;
   bossDifficulty.textContent = "Difficulté : " + currentBoss.difficulty;
@@ -494,18 +575,16 @@ function checkBossAnswer() {
   const bossAnswer = getElement("boss-answer");
   const bossResult = getElement("boss-result");
 
-  if (!bossAnswer || !bossResult || !currentBoss) {
+  if (!bossAnswer || !bossResult || !currentBoss || bossDefeated) {
     return;
   }
-
-  const userAnswer = normalizeText(bossAnswer.value);
-  const correctAnswer = normalizeText(currentBoss.answer);
 
   const reward = Math.floor(
     Math.random() * (currentBoss.maxReward - currentBoss.minReward + 1)
   ) + currentBoss.minReward;
 
-  if (userAnswer === correctAnswer) {
+  if (isAccepted(bossAnswer.value, currentBoss.answers, normalizeCode)) {
+    bossDefeated = true;
     runes = runes + reward;
 
     bossResult.textContent = "Victoire ! Tu gagnes " + reward + " runes.";
@@ -513,7 +592,7 @@ function checkBossAnswer() {
     updateDisplay();
     saveGame();
 
-    setTimeout(closeBossFight, 1800);
+    bossCloseTimer = setTimeout(closeBossFight, 1800);
   } else {
     const lostRunes = Math.floor(runes * 0.05);
 
@@ -532,43 +611,43 @@ function checkBossAnswer() {
 
 const zones = [
   {
-    name: "limgrave",
+    names: ["limgrave", "nécrolimbe"],
     image: "https://static.wikia.nocookie.net/eldenring/images/3/38/ER_Limgrave_First_Step_Panorama.png/revision/latest?cb=20230514131634",
     minReward: 20,
     maxReward: 50
   },
   {
-    name: "caelid",
+    names: ["caelid"],
     image: "https://static.wikia.nocookie.net/eldenring/images/9/99/ER_Caelid_Gael_Panorama.png/revision/latest?cb=20230514131804",
     minReward: 40,
     maxReward: 70
   },
   {
-    name: "liurnia",
+    names: ["liurnia", "liurnia des lacs", "liurnia of the lakes"],
     image: "https://assetsio.gnwcdn.com/elden-ring-liurnia-of-the-lakes_yKk1aNz.jpg?width=1600&height=900&fit=crop&quality=100&format=png&enable=upscale&auto=webp",
     minReward: 40,
     maxReward: 70
   },
   {
-    name: "plateau d'altus",
+    names: ["plateau d'altus", "plateau altus", "altus", "altus plateau"],
     image: "https://static.wikia.nocookie.net/eldenring/images/3/30/ER_Altus_Plateau_Panorama.png/revision/latest?cb=20230514131855",
     minReward: 60,
     maxReward: 100
   },
   {
-    name: "cime des géants",
+    names: ["cime des géants", "cimes des géants"],
     image: "https://i.redd.it/b6rh1yxqh7691.png",
     minReward: 80,
     maxReward: 120
   },
   {
-    name: "siofra",
+    names: ["siofra", "rivière siofra", "fleuve siofra", "siofra river"],
     image: "https://static.wikia.nocookie.net/eldenring/images/5/55/ER_Siofra_River.png/revision/latest?cb=20230718164332",
     minReward: 90,
     maxReward: 140
   },
   {
-    name: "royaume des ombres",
+    names: ["royaume des ombres", "royaume de l'ombre", "shadow of the erdtree"],
     image: "https://assets-prd.ignimgs.com/2024/02/21/elden-ring-shadow-of-the-erdtree-tree-1708529052235.jpg",
     minReward: 120,
     maxReward: 180
@@ -576,6 +655,9 @@ const zones = [
 ];
 
 let currentZone = null;
+let zoneExplored = false; // empêche de gagner deux fois la même récompense
+let zoneCloseTimer = null;
+let availableZones = zones.slice(); // zones dont l’image se charge
 
 function openZoneExplorer() {
   const zoneModal = getElement("zone-modal");
@@ -587,14 +669,40 @@ function openZoneExplorer() {
     return;
   }
 
-  const random = Math.floor(Math.random() * zones.length);
-  currentZone = zones[random];
+  zoneExplored = false;
+  clearTimeout(zoneCloseTimer);
 
-  zoneImage.src = currentZone.image;
   zoneAnswer.value = "";
   zoneResult.textContent = "";
 
+  pickZone(zoneImage, zoneResult);
+
   zoneModal.classList.add("show");
+}
+
+// Choisit une zone. Si son image ne charge pas, on en essaie une autre.
+function pickZone(zoneImage, zoneResult) {
+  if (availableZones.length === 0) {
+    currentZone = null;
+    zoneImage.hidden = true;
+    zoneResult.textContent = "Aucune image disponible. Vérifie ta connexion et recharge la page.";
+    return;
+  }
+
+  const random = Math.floor(Math.random() * availableZones.length);
+  const zone = availableZones[random];
+
+  currentZone = zone;
+
+  zoneImage.onerror = function() {
+    availableZones = availableZones.filter(function(item) {
+      return item !== zone;
+    });
+
+    pickZone(zoneImage, zoneResult);
+  };
+
+  zoneImage.src = zone.image;
 }
 
 function closeZoneExplorer() {
@@ -611,14 +719,13 @@ function checkZoneAnswer() {
   const zoneAnswer = getElement("zone-answer");
   const zoneResult = getElement("zone-result");
 
-  if (!zoneAnswer || !zoneResult || !currentZone) {
+  if (!zoneAnswer || !zoneResult || !currentZone || zoneExplored) {
     return;
   }
 
-  const userAnswer = normalizeText(zoneAnswer.value);
-  const correctAnswer = normalizeText(currentZone.name);
+  if (isAccepted(zoneAnswer.value, currentZone.names, normalizeText)) {
+    zoneExplored = true;
 
-  if (userAnswer === correctAnswer) {
     const reward = Math.floor(
       Math.random() * (currentZone.maxReward - currentZone.minReward + 1)
     ) + currentZone.minReward;
@@ -630,7 +737,7 @@ function checkZoneAnswer() {
     updateDisplay();
     saveGame();
 
-    setTimeout(closeZoneExplorer, 1800);
+    zoneCloseTimer = setTimeout(closeZoneExplorer, 1800);
   } else {
     const lostRunes = Math.floor(runes * 0.03);
 
@@ -645,8 +752,7 @@ function checkZoneAnswer() {
 
 // Initialisation propre après chargement de la page
 window.addEventListener("DOMContentLoaded", function() {
-  updateDisplay();
-  saveGame();
+  loadGame();
 });
 
 function saveGame() {
@@ -690,5 +796,3 @@ function loadGame() {
 
   updateDisplay();
 }
-
-loadGame();

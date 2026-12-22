@@ -52,15 +52,15 @@
       <h2>Portrait</h2>
 
       <img
-        src="images/build/Tarnished.webp"
+        src="images/build/tarnished.jpg"
         alt="Portrait du Sans-éclat"
       >
 
       <div class="build-info">
         <p><span>Nom</span> Tarnished</p>
-        <p><span>Classe</span> Débutant ambitieux</p>
-        <p><span>Niveau</span> 1</p>
-        <p><span>Runes</span> 75</p>
+        <p><span>Classe</span> <strong id="build-class-name">Débutant ambitieux</strong></p>
+        <p><span>Niveau</span> <strong id="build-level">1</strong></p>
+        <p><span>Runes</span> <strong id="build-runes">0</strong></p>
       </div>
 
     </aside>
@@ -82,42 +82,42 @@
 
         <div class="stat-row">
           <span>HTML</span>
-          <div class="stat-bar"><div id="html-bar" style="width: 75%;"></div></div>
+          <div class="stat-bar"><div id="html-bar" style="width: 60%;"></div></div>
           <strong id="html-stat">15</strong>
           <p>Structure & fondations</p>
         </div>
 
         <div class="stat-row">
           <span>CSS</span>
-          <div class="stat-bar"><div id="css-bar" style="width: 60%;"></div></div>
+          <div class="stat-bar"><div id="css-bar" style="width: 48%;"></div></div>
           <strong id="css-stat">12</strong>
           <p>Apparence & style</p>
         </div>
 
         <div class="stat-row">
           <span>JavaScript</span>
-          <div class="stat-bar"><div id="js-bar" style="width: 45%;"></div></div>
+          <div class="stat-bar"><div id="js-bar" style="width: 36%;"></div></div>
           <strong id="js-stat">9</strong>
           <p>Interactivité & logique</p>
         </div>
 
         <div class="stat-row">
           <span>Logique</span>
-          <div class="stat-bar"><div id="logic-bar" style="width: 55%;"></div></div>
+          <div class="stat-bar"><div id="logic-bar" style="width: 44%;"></div></div>
           <strong id="logic-stat">11</strong>
           <p>Algorithme & réflexion</p>
         </div>
 
         <div class="stat-row">
           <span>Patience</span>
-          <div class="stat-bar"><div id="mind-bar" style="width: 85%;"></div></div>
+          <div class="stat-bar"><div id="mind-bar" style="width: 68%;"></div></div>
           <strong id="mind-stat">17</strong>
           <p>Endurance du codeur</p>
         </div>
 
         <div class="stat-row">
           <span>Créativité</span>
-          <div class="stat-bar"><div id="creativity-bar" style="width: 70%;"></div></div>
+          <div class="stat-bar"><div id="creativity-bar" style="width: 56%;"></div></div>
           <strong id="creativity-stat">14</strong>
           <p>Design & imagination</p>
         </div>
@@ -145,7 +145,7 @@
           <div class="skill unlocked">
             <h3>Interaction basique</h3>
             <p>Tu rends ton site vivant.</p>
-            <span>Niv. 2</span>
+            <span>Niv. 1</span>
           </div>
 
         </section>
@@ -154,22 +154,22 @@
 
           <h2>Compétences à débloquer</h2>
 
-          <div class="skill locked-skill">
+          <div class="skill locked-skill" data-level="3">
             <h3>Flexbox avancé</h3>
             <p>Maîtriser la disposition.</p>
+            <span>Niv. 3</span>
+          </div>
+
+          <div class="skill locked-skill" data-level="4">
+            <h3>DOM Manipulation</h3>
+            <p>Contrôler le contenu dynamiquement.</p>
             <span>Niv. 4</span>
           </div>
 
-          <div class="skill locked-skill">
-            <h3>DOM Manipulation</h3>
-            <p>Contrôler le contenu dynamiquement.</p>
-            <span>Niv. 5</span>
-          </div>
-
-          <div class="skill locked-skill">
+          <div class="skill locked-skill" data-level="5">
             <h3>Local Storage</h3>
             <p>Sauvegarder les données du joueur.</p>
-            <span>Niv. 6</span>
+            <span>Niv. 5</span>
           </div>
 
         </section>
@@ -178,13 +178,13 @@
 
       <section class="build-progress build-panel">
 
-        <h2>Progression vers le niveau 2</h2>
+        <h2 id="xp-title">Progression vers le niveau 2</h2>
 
         <div class="xp-bar">
-          <div></div>
+          <div id="xp-fill"></div>
         </div>
 
-        <p>0 / 100 runes</p>
+        <p id="xp-text">0 / 100 runes</p>
 
       </section>
 
@@ -194,15 +194,17 @@
 
       <h2>Classe actuelle</h2>
 
-      <img src="images/build/vagabond.jpg" alt="Classe actuelle" class="class-emblem">
+      <img id="class-image" src="images/build/vagabond.jpg" alt="Classe actuelle" class="class-emblem">
 
-      <h3>Débutant ambitieux</h3>
+      <h3 id="class-name">Débutant ambitieux</h3>
 
-      <p>
+      <p id="class-text">
         Tu débutes ton voyage.
         Apprends, construis, échoue,
         recommence et deviens plus fort.
       </p>
+
+      <div id="next-class">
 
       <hr>
 
@@ -213,6 +215,8 @@
       <h3>Codeur éveillé</h3>
 
       <p>Niveau requis : 5</p>
+
+      </div>
 
     </aside>
 
