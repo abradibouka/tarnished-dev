@@ -147,7 +147,7 @@ p {
       rgba(0,0,0,0.55) 35%,
       rgba(0,0,0,0.10) 65%
     ),
-    url("./images/elden.png");
+    url("./images/elden.jpg");
 
   background-size: cover;
   background-position: left center;
@@ -210,10 +210,6 @@ p {
  
   letter-spacing: 1px;
 }
-
-background:
-  linear-gradient(...)
-
 
 .journey {
   margin-top: 40px;
@@ -299,7 +295,7 @@ background:
       rgba(0,0,0,0.75) 35%,
       rgba(0,0,0,0.15) 65%
     ),
-    url("https://images.alphacoders.com/135/1353166.png");
+    url("images/malenia.jpg");
 
   background-size: cover;
   background-position: center center;
@@ -375,7 +371,7 @@ background:
       rgba(0,0,0,0.70) 35%,
       rgba(0,0,0,0.20) 65%
     ),
-    url("https://static0.gamerantimages.com/wordpress/wp-content/uploads/2024/06/elden-ring-tarnished-sitting-with-melina-at-a-site-of-grace.jpg?q=49&fit=crop&w=825&dpr=2");
+    url("images/grace.jpg");
 
   background-size: cover;
 
@@ -520,7 +516,7 @@ html {
 
 a,
 button {
-  cursor: url("cursor/maliketh-cursor.png") 16 16, pointer;
+  cursor: url("images/cursor/maliketh-cursor.png") 16 16, pointer;
 }
 
 footer {
@@ -1116,7 +1112,7 @@ blockquote {
   width: 100%;
 
   display: grid;
-  grid-template-columns: 320px 1fr 320px;
+  grid-template-columns: 320px minmax(0, 1fr) 320px;
   gap: 30px;
 
   padding: 35px;
@@ -1486,4 +1482,204 @@ blockquote {
     display: block;
     margin: 20px auto;
     filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.25));
+}
+
+#level-message {
+  min-height: 1.8em;
+
+  color: #d8b56d;
+}
+
+.build-info strong {
+  font-weight: normal;
+}
+
+.holberton-logo a {
+  color: #d8b56d;
+}
+
+.build-page,
+.boss-content,
+.boss-content input {
+  box-sizing: border-box;
+}
+
+.boss-content {
+  max-height: 95vh;
+  overflow-y: auto;
+}
+
+/* ===================== */
+/* RESPONSIVE */
+/* ===================== */
+
+/* Petits ordinateurs et tablettes */
+@media (max-width: 1350px) {
+  .build-page {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .build-center {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}
+
+@media (max-width: 1100px) {
+  main {
+    flex-direction: column;
+  }
+
+  .bestiary-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .objectives-text {
+    width: 60%;
+  }
+}
+
+/* Téléphones */
+@media (max-width: 768px) {
+  body {
+    margin: 0;
+  }
+
+  header {
+    padding: 12px 0;
+  }
+
+  nav {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  nav h1 {
+    margin: 0;
+    font-size: 22px;
+  }
+
+  nav ul {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 18px;
+
+    margin: 0;
+    padding: 0;
+  }
+
+  main {
+    margin: 12px;
+  }
+
+  article {
+    padding: 15px;
+  }
+
+  #journey {
+    scroll-margin-top: 110px;
+  }
+
+  .hero {
+    min-height: 420px;
+    padding: 30px 20px;
+  }
+
+  .hero h1,
+  .quote-box h2 {
+    font-size: 44px;
+  }
+
+  .hero-subtitle {
+    letter-spacing: 2px;
+  }
+
+  .objectives,
+  .project-story,
+  .journal-entry,
+  .level-section {
+    padding: 20px;
+  }
+
+  .objectives-text {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 20px;
+
+    background-color: rgba(0,0,0,0.55);
+  }
+
+  .quote-overlay {
+    padding: 20px;
+  }
+
+  .quote-box p {
+    font-size: 19px;
+  }
+
+  .journal-hero,
+  .bestiary-overlay {
+    padding: 40px 15px;
+  }
+
+  .bestiary-hero {
+    padding: 0;
+  }
+
+  .journal-hero h1,
+  .bestiary-hero h1,
+  .build-title h1 {
+    font-size: 34px;
+  }
+
+  .bestiary-grid,
+  .build-page,
+  .skills-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .build-page {
+    padding: 15px;
+  }
+
+  .build-panel {
+    padding: 20px;
+  }
+
+  .stat-row {
+    grid-template-columns: 95px 1fr 30px;
+    gap: 10px;
+  }
+
+  .stat-row p {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .level-info {
+    flex-wrap: wrap;
+    gap: 0 30px;
+  }
+
+  .progress-bar {
+    width: 100%;
+  }
+
+  .stats {
+    gap: 10px;
+  }
+
+  .stats p {
+    margin: 0;
+    padding: 10px;
+  }
+
+  .boss-content {
+    padding: 20px;
+  }
+
+  .boss-content h2 {
+    margin-top: 0;
+    font-size: 28px;
+  }
 }
